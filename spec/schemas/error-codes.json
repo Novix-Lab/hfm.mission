@@ -1,0 +1,27 @@
+{
+  "version": "0.1",
+  "codes": {
+    "MISSION_ARCHIVE_UNSAFE_ENTRY": "Archive contains absolute path, '..', NUL, symlink, hardlink, or device entry.",
+    "MISSION_ARCHIVE_MULTI_ROOT": "Archive must contain exactly one top-level directory matching the mission slug.",
+    "MISSION_MANIFEST_MISSING": "mission.manifest.json is missing or not valid JSON.",
+    "MISSION_MANIFEST_ORDER": "mission.manifest.json should be the first file entry in a .mission archive.",
+    "MISSION_MANIFEST_HASH_MISMATCH": "One or more files in the archive do not match mission.manifest.json SHA-256 digests.",
+    "MISSION_TOML_MISSING": "mission.toml is missing or fails TOML parsing.",
+    "MISSION_TOML_INVALID": "mission.toml violates schema requirements.",
+    "MISSION_TASK_TOML_MISSING": "task.toml is missing or fails TOML parsing.",
+    "MISSION_TASK_TOML_DRIFT": "task.toml disagrees with mission.toml; run `hfm mission sync`.",
+    "MISSION_REQUIRED_FILES": "Required mission files are missing or empty.",
+    "MISSION_VIEW_LEAKAGE": "Sealed or public view contains forbidden organizer-only files (solution/, tests/hidden/, organizer/, etc.).",
+    "MISSION_EVAL_UNMEASURED": "Baseline is UNMEASURED; run `hfm mission test --update-baseline` before final pack.",
+    "MISSION_EVAL_THRESHOLD": "Threshold does not improve on baseline in the declared direction.",
+    "MISSION_VERIFIER_SYNTAX": "tests/test.sh failed `bash -n` syntax check.",
+    "MISSION_VERIFIER_CONTRACT": "tests/test.sh violates HFM Dual-Exit Contract (HARBOR_VERIFIER_LOG_DIR, reward.json, verifier_error.json, trap EXIT).",
+    "MISSION_VERIFIER_APPARATUS": "tests/test.sh failed offline empty-environment apparatus fault probe.",
+    "MISSION_SOLUTION_INVALID": "solution/solve.sh failed bash syntax or touches logs/verifier / reward.json.",
+    "MISSION_DOCKER_MUSL_BASE": "environment/Dockerfile final FROM stage uses musl/minimal base (alpine/distroless/busybox) incompatible with HFM runtime overlay.",
+    "MISSION_DOCKER_USER_DIRECTIVE": "environment/Dockerfile uses USER directive which is overridden by HFM runtime wrapper.",
+    "MISSION_ASSET_INVALID": "An [[assets]] declaration has an invalid id, mount_path, sha256, size_bytes, or source URI.",
+    "MISSION_MILESTONE_INVALID": "[milestone] configuration or milestone/seed data is missing or invalid.",
+    "MISSION_INSTRUCTION_STYLE": "instruction.md is missing verifier/reward guidance or uses passive voice."
+  }
+}

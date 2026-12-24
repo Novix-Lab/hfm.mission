@@ -1,0 +1,33 @@
+# Generated & kept in sync from mission.toml by `hfm mission sync`.
+# Compatible with upstream Harbor (`harbor run`) and HFM Platform.
+schema_version = "1.4"
+
+[task]
+name = "novix/weighted-bin-packing-cpu"
+version = "0.1.0"
+description = "Minimize the number of fixed-capacity bins required to pack 24 weighted items while respecting all capacity constraints."
+authors = [{ name = "HFM Team" }]
+keywords = ["optimization", "bin-packing", "cpu", "example"]
+
+[metadata]
+metric = "packing_efficiency"
+direction = "maximize"
+baseline = 0.333333
+threshold = 0.75
+baseline_status = "MEASURED 2026-12-22 offline Docker no-network uid=65534 (empty=0.0, reference=1.0)"
+wall_clock_budget = true
+wall_clock_start = "dispatch"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "none"
+gpus = 0
+cpus = 2
+memory_mb = 2048
+
+[verifier]
+environment_mode = "shared"
+timeout_sec = 120.0

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hf-mission.com/schemas/mission-manifest-v0.1.schema.json",
+  "title": "HFM mission.manifest.json Schema v0.1",
+  "type": "object",
+  "required": ["format", "format_version", "slug", "view", "created_at", "tool_version", "tests_digest", "files"],
+  "properties": {
+    "format": { "const": "hfm.mission" },
+    "format_version": { "const": "0.1" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,60}$" },
+    "view": { "enum": ["authoring", "sealed", "public"] },
+    "paradigm": { "enum": ["opt", "milestone"] },
+    "created_at": { "type": "string" },
+    "tool_version": { "type": "string" },
+    "tests_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "size"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "assets": { "type": "array" },
+    "evidence": { "type": ["object", "null"] }
+  }
+}

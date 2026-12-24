@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(_SCRIPT_DIR))
+import _hfm_cli  # noqa: E402
+sys.modules["hfm_cli"] = _hfm_cli
+for _mod_path in sorted((_SCRIPT_DIR / "_hfm_cli").glob("*.py")):
+    if _mod_path.name == "__init__.py":
+        continue
+    # Submodule imports resolve via hfm_cli.__path__
+from hfm_cli.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

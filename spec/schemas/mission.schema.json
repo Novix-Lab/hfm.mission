@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hf-mission.com/schemas/mission-v0.1.schema.json",
+  "title": "HFM mission.toml Schema v0.1",
+  "type": "object",
+  "required": ["format", "format_version", "mission", "resources", "live"],
+  "properties": {
+    "format": { "const": "hfm.mission" },
+    "format_version": { "const": "0.1" },
+    "mission": {
+      "type": "object",
+      "required": ["slug", "version", "paradigm"],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,60}$" },
+        "version": { "type": "string", "minLength": 1 },
+        "paradigm": { "enum": ["opt", "milestone"] },
+        "verify_mode": { "enum": ["same-sandbox", "clean-sandbox"] },
+        "submission_mode": { "enum": ["standard", "rsi-methods"] },
+        "wall_clock_budget": { "type": "boolean" },
+        "wall_clock_start": { "enum": ["dispatch", "sandbox_ready"] },
+        "wrapup_lead_sec": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["fixed-threshold", "noise-aware"] },
+        "metric": { "type": "string", "minLength": 1 },
+        "direction": { "enum": ["maximize", "minimize"] },
+        "baseline": { "type": "number" },
+        "threshold": { "type": "number" },
+        "baseline_status": { "type": "string" },
+        "noise_margin": { "type": ["number", "null"], "minimum": 0 },
+        "noise_evidence": { "type": ["string", "null"] },
+        "verifier_contract": { "type": "string" }
+      }
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "schema_version": { "type": "string" },
+        "kind": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+        "seed": { "type": "string" },
+        "snapshot_mount": { "type": "string", "pattern": "^/" },
+        "submission_dir": { "type": "string", "pattern": "^/" },
+        "entries_file": { "type": "string" },
+        "dedup_key": { "type": "string" },
+        "merge": { "enum": ["first-wins", "best-record"] },
+        "review_required": { "type": "array", "items": { "type": "string" } },
+        "score": { "enum": ["increment"] }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["gpus", "cpus", "memory_mb"],
+      "properties": {
+        "gpus": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "cpus": { "type": "number", "exclusiveMinimum": 0 },
+        "memory_mb": { "type": "integer", "minimum": 256 },
+        "storage_mb": { "type": "integer", "minimum": 512 },
+        "network_mode": { "enum": ["none", "public"] },
+        "agent_timeout_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "verifier_timeout_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "build_timeout_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "verifier_cpus": { "type": "number", "exclusiveMinimum": 0 },
+        "verifier_memory_mb": { "type": "integer", "minimum": 256 },
+        "verifier_environment_mode": { "enum": ["shared", "separate"] },
+        "resource_pool": { "enum": ["live-cpu", "live-h20"] }
+      }
+    },
+    "live": {
+      "type": "object",
+      "required": ["tag", "title"],
+      "properties": {
+        "tag": {
+          "enum": [
+            "pre", "infra", "post", "harness", "physics", "math", "optimization",
+            "quant", "bio", "medical", "earth", "materials", "astro"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "seeds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "constraints": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "domain": { "type": "string" },
+        "difficulty_tier": { "enum": ["frontier", "hard", "medium", "benchmark"] },
+        "one_line_summary": { "type": "string", "maxLength": 400 },
+        "why_it_matters": { "type": "string" },
+        "plain_language_brief": {
+          "type": "object",
+          "properties": {
+            "zh": { "type": "string" },
+            "en": { "type": "string" }
+          }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "baselines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "score"],
+            "properties": {
+              "name": { "type": "string" },
+              "score": { "type": "number" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "affiliation": { "type": "string" },
+              "orcid": { "type": "string" }
+            }
+          }
+        },
+        "institution": { "type": "string" },
+        "license": { "type": "string" },
+        "citation_bibtex": { "type": "string" },
+        "dataset_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "url"],
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string" },
+              "license": { "type": "string" },
+              "version": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "visibility", "mount_path", "sha256", "size_bytes", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$" },
+          "kind": { "enum": ["dataset", "model"] },
+          "visibility": { "enum": ["public", "hidden"] },
+          "mount_path": { "type": "string", "pattern": "^/mnt/mission/[A-Za-z0-9._/-]+$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 1 },
+          "extract": { "type": "boolean" },
+          "source": { "type": "string", "pattern": "^(oss|hf|https)://" },
+          "local_path": { "type": "string" },
+          "asset_id": { "type": "string" }
+        }
+      }
+    }
+  }
+}

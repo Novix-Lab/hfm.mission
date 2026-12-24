@@ -1,0 +1,54 @@
+format = "hfm.mission"
+format_version = "0.1"
+
+[mission]
+slug = "weighted-bin-packing-cpu"
+version = "0.1.0"
+paradigm = "opt"
+verify_mode = "same-sandbox"
+wall_clock_budget = true
+wall_clock_start = "dispatch"
+
+[evaluation]
+mode = "fixed-threshold"
+metric = "packing_efficiency"
+direction = "maximize"
+baseline = 0.333333
+threshold = 0.75
+baseline_status = "MEASURED 2026-12-22 offline Docker no-network uid=65534 (empty=0.0, reference=1.0)"
+
+[resources]
+gpus = 0
+cpus = 2
+memory_mb = 2048
+network_mode = "none"
+agent_timeout_sec = 1800.0
+verifier_timeout_sec = 120.0
+build_timeout_sec = 600.0
+verifier_environment_mode = "shared"
+resource_pool = "live-cpu"
+
+[live]
+tag = "optimization"
+title = "Weighted Bin Packing Efficiency (CPU Example)"
+seeds = [
+  "Inspect the starter greedy packing baseline and measure bin utilization",
+  "Implement First-Fit Decreasing (FFD) or Best-Fit Decreasing (BFD) heuristics",
+  "Combine local swap/2-opt search to tighten bin utilization near the lower bound",
+]
+
+[display]
+domain = "combinatorial-optimization"
+difficulty_tier = "benchmark"
+one_line_summary = "Minimize the number of fixed-capacity bins required to pack 24 weighted items while respecting all capacity constraints."
+why_it_matters = "Demonstrates a complete, deterministic, offline-verifiable CPU optimization .mission package."
+tags = ["optimization", "bin-packing", "cpu", "example"]
+
+[display.plain_language_brief]
+zh = "给定 24 个带权物品与固定容量的箱子，寻找合法的装箱方案以最大化空间利用率（理论下界/实际箱数）。"
+en = "Pack 24 weighted items into fixed-capacity bins to maximize bin utilization ratio (theoretical lower bound divided by bins used)."
+
+[provenance]
+institution = "Novix Lab / HFM"
+license = "MIT"
+authors = [{ name = "HFM Team" }]
