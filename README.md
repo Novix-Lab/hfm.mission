@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://hf-mission.com">
-    <img src="assets/hfm-banner.svg" alt="Human Frontier Mission — hfm.mission" width="100%" />
+    <img src="assets/hfm-banner.svg?v=2" alt="Human Frontier Mission — hfm.mission" width="100%" />
   </a>
 </p>
 
