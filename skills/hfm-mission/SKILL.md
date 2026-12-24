@@ -1,6 +1,6 @@
 ---
 name: hfm-mission
-description: Create, validate, Docker-test, pack, and submit Human Frontier Mission (.mission) Harbor-compatible benchmark packages, push large starter datasets/models to HFM asset staging, and observe HFM Live tracks and tasks. Use when the user asks to create an HFM mission, build a .mission package, convert a scientific problem or Harbor task into .mission format, validate/lint/test a .mission archive, push mission assets, or submit/observe tasks on HFM.
+description: Create, validate, Docker-test, pack, and submit Human Frontier Mission (.mission) Harbor-compatible research challenge packages, push large starter datasets/models to HFM asset staging, and observe HFM Live tracks and tasks. Use when the user asks to create an HFM mission, build a .mission package, convert a scientific problem or Harbor task into .mission format, validate/lint/test a .mission archive, push mission assets, or submit/observe tasks on HFM.
 ---
 
 # HFM Mission Authoring & Submission Skill (`hfm.mission`)

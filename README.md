@@ -1,6 +1,6 @@
 # hfm.mission
 
-**Open `.mission` benchmark format, zero-dependency `hfm` CLI, and Agent Skill for [Human Frontier Mission](https://hf-mission.com).**
+**Open `.mission` research challenge format, zero-dependency `hfm` CLI, and Agent Skill for [Human Frontier Mission](https://hf-mission.com).**
 
 [![Spec v0.1](https://img.shields.io/badge/spec-v0.1-111314)](spec/mission-spec-v0.1.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-111314)](pyproject.toml)
@@ -17,7 +17,7 @@ A **`.mission`** archive packages a verifiable scientific, mathematical, or engi
 
 - **Deterministic & Harbor-compatible** — Reproducible gzipped tar (`mtime=0`, lexicographic order, `mission.manifest.json` first with SHA-256 digests) that runs directly with upstream `harbor run`.
 - **Offline 4-way Docker verification** — No-network, non-root checks validate apparatus faults (Dual-Exit Contract), empty/starter baseline, reference oracle improvement, and anti-cheat forged-reward resistance before submission.
-- **Two research paradigms** — Scalar metric optimization (`opt`, including noise-aware benchmarks) and decomposed Progress Map verifiers (`milestone`, Schema v0.2) for open frontier problems.
+- **Two research paradigms** — Scalar metric optimization (`opt`, including noise-aware problems) and decomposed Progress Map verifiers (`milestone`, Schema v0.2) for open frontier problems.
 - **Zero-dependency Agent Skill & CLI** — Works out of the box with Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`, or standalone via `uv` / `pip`.
 
 ---
@@ -139,7 +139,7 @@ Two runnable reference missions are included and tested:
 | Example | Paradigm | Verify Mode | Description |
 | --- | --- | --- | --- |
 | [`examples/optimization-cpu`](examples/optimization-cpu/) | `opt` | `same-sandbox` | Weighted bin-packing optimization on CPU with starter & oracle solutions |
-| [`examples/clean-verify-sealed`](examples/clean-verify-sealed/) | `opt` | `clean-sandbox` | Regression benchmark with held-out `tests/hidden/` ground truth |
+| [`examples/clean-verify-sealed`](examples/clean-verify-sealed/) | `opt` | `clean-sandbox` | Regression challenge with held-out `tests/hidden/` ground truth |
 
 Run strict lint and offline Docker 4-way verification on either example:
 
