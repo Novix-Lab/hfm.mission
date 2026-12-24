@@ -32,10 +32,9 @@
     </g>
   </g>
 
-  <!-- Primary title + crisp 2-line subtitle -->
-  <text x="172" y="142" fill="#F4F4EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8">hfm<tspan fill="#9AC554">.</tspan>mission</text>
-  <text x="174" y="182" fill="#A5ABA6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400">Open format spec, zero-dependency CLI &amp; Agent Skill</text>
-  <text x="174" y="210" fill="#A5ABA6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400">for verifiable frontier research challenges.</text>
+  <!-- Primary title + crisp 1-line subtitle -->
+  <text x="172" y="152" fill="#F4F4EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8">hfm<tspan fill="#9AC554">.</tspan>mission</text>
+  <text x="174" y="194" fill="#A5ABA6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="400">Package, verify, and submit frontier research challenges.</text>
 
   <!-- Right-side compact install card -->
   <g transform="translate(790 80)">
