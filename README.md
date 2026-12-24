@@ -1,13 +1,23 @@
-# hfm.mission
+<p align="center">
+  <a href="https://hf-mission.com">
+    <img src="assets/hfm-banner.svg" alt="Human Frontier Mission — hfm.mission" width="100%" />
+  </a>
+</p>
 
-**Open `.mission` research challenge format, zero-dependency `hfm` CLI, and Agent Skill for [Human Frontier Mission](https://hf-mission.com).**
+<p align="center">
+  <a href="spec/mission-spec-v0.1.md"><img src="https://img.shields.io/badge/spec-v0.1-9AC554?style=flat-square&labelColor=111314" alt="Spec v0.1" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-F2F3EB?style=flat-square&labelColor=111314" alt="Python 3.11+" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/dependencies-0-F2F3EB?style=flat-square&labelColor=111314" alt="Zero Dependencies" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F2F3EB?style=flat-square&labelColor=111314" alt="MIT License" /></a>
+</p>
 
-[![Spec v0.1](https://img.shields.io/badge/spec-v0.1-111314)](spec/mission-spec-v0.1.md)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-111314)](pyproject.toml)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-111314)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-111314)](LICENSE)
-
-[Platform](https://hf-mission.com) · [Format Spec](spec/mission-spec-v0.1.md) · [Agent Skill](skills/hfm-mission/SKILL.md) · [JSON Schemas](spec/schemas/) · [Examples](examples/)
+<p align="center">
+  <a href="https://hf-mission.com"><strong>Platform</strong></a> ·
+  <a href="spec/mission-spec-v0.1.md">Format Spec</a> ·
+  <a href="skills/hfm-mission/SKILL.md">Agent Skill</a> ·
+  <a href="spec/schemas/">JSON Schemas</a> ·
+  <a href="examples/">Examples</a>
+</p>
 
 ---
 
@@ -154,6 +164,7 @@ hfm mission test examples/optimization-cpu
 
 ```text
 .
+├── assets/                # Brand mark & README banner SVGs
 ├── spec/                  # .mission v0.1 specification & JSON Schemas (mission, manifest, error codes)
 ├── src/hfm_cli/           # Zero-dependency Python 3.11+ unified `hfm` CLI
 ├── skills/hfm-mission/    # Installable Agent Skill (SKILL.md, references/, bundled zero-dep CLI)
@@ -175,3 +186,15 @@ python3 -m unittest discover -s tests -v
 ## License
 
 [MIT](LICENSE)
+
+---
+
+<p align="center">
+  <a href="https://hf-mission.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/hfm-mark-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/hfm-mark-light.svg" />
+      <img src="assets/hfm-mark-light.svg" alt="Human Frontier Mission" width="28" />
+    </picture>
+  </a>
+</p>

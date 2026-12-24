@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" fill="none" role="img" aria-label="Human Frontier Mission — hfm.mission">
+  <defs>
+    <radialGradient id="hfm-glow" cx="18%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#9AC554" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#9AC554" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#08090A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hfm-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2A302C" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="14" fill="#08090A" stroke="#252A27"/>
+  <rect x="1" y="1" width="1198" height="298" rx="13.5" fill="url(#hfm-glow)"/>
+  <rect x="750" y="48" width="400" height="204" fill="url(#hfm-dots)" opacity="0.6"/>
+
+  <!-- Editorial hairlines -->
+  <line x1="56" y1="48" x2="1144" y2="48" stroke="#202622" stroke-width="1"/>
+  <line x1="56" y1="252" x2="1144" y2="252" stroke="#202622" stroke-width="1"/>
+
+  <!-- Top eyebrow -->
+  <circle cx="64" cy="31" r="4.5" fill="#9AC554"/>
+  <text x="80" y="36" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="2.4">HUMAN FRONTIER MISSION</text>
+  <text x="1144" y="36" text-anchor="end" fill="#7D847F" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" letter-spacing="1.2">SPEC v0.1 · HARBOR-COMPATIBLE</text>
+
+  <!-- Official HFM slash-dot mark -->
+  <g transform="translate(36 68) scale(1.62)">
+    <g transform="translate(9.55 -1.3)">
+      <path fill="#F2F3EB" transform="matrix(1 0 -0.2318855232 1 17.48416845 0)" d="M17.55 74.87 39.2 27.52Q39.35 27.2 39.73 27.2H48.05L26.7 75.05Q26.54 75.4 26.17 75.4H17.9Q17.28 75.4 17.55 74.87Z"/>
+      <circle fill="#9AC554" cx="55.2" cy="67.2" r="8.2"/>
+    </g>
+  </g>
+
+  <!-- Primary title + crisp 2-line subtitle -->
+  <text x="172" y="142" fill="#F4F4EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8">hfm<tspan fill="#9AC554">.</tspan>mission</text>
+  <text x="174" y="182" fill="#A5ABA6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400">Open format spec, zero-dependency CLI &amp; Agent Skill</text>
+  <text x="174" y="210" fill="#A5ABA6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400">for verifiable frontier research challenges.</text>
+
+  <!-- Right-side compact install card -->
+  <g transform="translate(790 80)">
+    <rect width="354" height="140" rx="10" fill="#101311" stroke="#28302B"/>
+    <text x="20" y="30" fill="#7D8580" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" letter-spacing="1.2">INSTALL AGENT SKILL</text>
+    <rect x="18" y="42" width="318" height="32" rx="6" fill="#090B0A" stroke="#222824"/>
+    <text x="30" y="62" fill="#9AC554" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">$</text>
+    <text x="45" y="62" fill="#F2F3EB" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.2">npx skills add Novix-Lab/hfm.mission</text>
+    <text x="20" y="98" fill="#7D8580" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.1">PARADIGMS &amp; RUNTIME</text>
+    <rect x="20" y="107" width="52" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
+    <text x="46" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">opt</text>
+    <rect x="80" y="107" width="94" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
+    <text x="127" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">milestone</text>
+    <rect x="182" y="107" width="108" height="20" rx="4" fill="#151817" stroke="#2D3330"/>
+    <text x="236" y="121" text-anchor="middle" fill="#B5BCB7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">0-dep CLI</text>
+  </g>
+
+  <!-- Bottom footer strip -->
+  <text x="56" y="277" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">hf-mission.com</text>
+  <text x="1144" y="277" text-anchor="end" fill="#7D847F" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">init → lint → docker 4-way test → pack → submit</text>
+</svg>
