@@ -1,56 +1,177 @@
-# HFM `.mission` — Format Spec, Unified `hfm` CLI & Agent Skill
+# hfm.mission
 
-**`.mission`** is a deterministic, Harbor-compatible task package format for **Human Frontier Mission (HFM)** (`https://hf-mission.com`).
+**Open `.mission` benchmark format, zero-dependency `hfm` CLI, and Agent Skill for [Human Frontier Mission](https://hf-mission.com).**
 
-This repository ships:
-1. **`.mission` v0.1 Specification & JSON Schemas** (`spec/`)
-2. **Unified `hfm` CLI** (`src/hfm_cli/`, pure Python 3.11+ standard library, zero dependencies)
-3. **Agent Skill `hfm-mission`** (`skills/hfm-mission/`), installable across Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`
+[![Spec v0.1](https://img.shields.io/badge/spec-v0.1-111314)](spec/mission-spec-v0.1.md)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-111314)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-111314)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111314)](LICENSE)
+
+[Platform](https://hf-mission.com) · [Format Spec](spec/mission-spec-v0.1.md) · [Agent Skill](skills/hfm-mission/SKILL.md) · [JSON Schemas](spec/schemas/) · [Examples](examples/)
 
 ---
 
-## Install the Agent Skill
+## Overview
+
+A **`.mission`** archive packages a verifiable scientific, mathematical, or engineering research challenge into a deterministic, Harbor-compatible container bundle (`mission.toml` + synced `task.toml`, environment, deterministic verifier, and optional reference solution).
+
+- **Deterministic & Harbor-compatible** — Reproducible gzipped tar (`mtime=0`, lexicographic order, `mission.manifest.json` first with SHA-256 digests) that runs directly with upstream `harbor run`.
+- **Offline 4-way Docker verification** — No-network, non-root checks validate apparatus faults (Dual-Exit Contract), empty/starter baseline, reference oracle improvement, and anti-cheat forged-reward resistance before submission.
+- **Two research paradigms** — Scalar metric optimization (`opt`, including noise-aware benchmarks) and decomposed Progress Map verifiers (`milestone`, Schema v0.2) for open frontier problems.
+- **Zero-dependency Agent Skill & CLI** — Works out of the box with Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`, or standalone via `uv` / `pip`.
+
+---
+
+## Install
+
+### Option 1: Agent Skill (Recommended for Coding Agents)
 
 ```bash
 npx skills add Novix-Lab/hfm.mission
 ```
 
-Once installed, your coding agent can invoke the bundled zero-dependency CLI (`skills/hfm-mission/scripts/hfm`) directly — no extra package installation required.
+Installs [`skills/hfm-mission/`](skills/hfm-mission/) along with a self-contained, zero-dependency `hfm` CLI inside the skill directory — no extra packages required.
 
-## Install the Standalone `hfm` CLI
+### Option 2: Standalone `hfm` CLI
 
 ```bash
+uv tool install git+https://github.com/Novix-Lab/hfm.mission.git
+# or from a local clone:
 uv tool install .
-# or:
-pip install .
 ```
 
-## Quickstart (Author → Verify Offline → Pack → Submit)
+Requires **Python 3.11+** (standard library only) and **Docker** for offline `hfm mission test`.
+
+---
+
+## Quickstart
 
 ```bash
-# 1. Scaffold a new mission (paradigm: opt | milestone)
+# 1. Configure your personal HFM API key (create one at https://hf-mission.com/live/api-keys)
+hfm auth set-key hfm_your_key_here --default
+hfm auth whoami
+
+# 2. Scaffold a new mission (paradigm: opt | milestone)
 hfm mission init my-problem --paradigm opt --tag optimization
 
-# 2. (Optional) Stage large datasets or pretrained models to HFM asset staging
+# 3. (Optional) Stage large datasets or model weights (>200 MB) to HFM asset staging
 hfm asset push ./data/dev --id dev-data --kind dataset --visibility public --mission-dir ./my-problem
 
-# 3. Run offline no-network non-root Docker 4-way verification & measure baseline
+# 4. Run offline no-network non-root Docker 4-way verification & measure baseline
 hfm mission test ./my-problem --update-baseline
 
-# 4. Run strict lint and build a deterministic .mission package
+# 5. Lint strictly, pack deterministically, and inspect the Mission Card
 hfm mission lint ./my-problem
 hfm mission pack ./my-problem --view authoring --out my-problem.mission
 hfm mission inspect my-problem.mission
 
-# 5. Submit to HFM with your self-serve HFM API key (hfm_...)
-hfm auth set-key hfm_your_key_here --default
+# 6. Submit to HFM and track review status
 hfm mission submit my-problem.mission
 hfm mission status <submission_id>
 ```
 
-## Development & Tests
+> Pass `--json` to any command for machine-readable output. Use `--profile <name>` (with `hfm auth profiles`) to manage multiple HFM endpoints.
+
+---
+
+## Package Structure
+
+```text
+<slug>.mission
+└── <slug>/
+    ├── mission.manifest.json    # First entry: format version, view, SHA-256 manifest, local test evidence
+    ├── mission.toml             # Authoritative HFM manifest (paradigm, evaluation, resources, display, [[assets]])
+    ├── task.toml                # Auto-synced upstream Harbor task config (`hfm mission sync`)
+    ├── instruction.md           # Participant-facing problem statement (never leaks hidden test data)
+    ├── environment/
+    │   └── Dockerfile           # glibc >= 2.28 runtime (no alpine/distroless/busybox; avoid USER)
+    ├── tests/
+    │   ├── test.sh              # Deterministic verifier implementing the Dual-Exit Contract
+    │   └── hidden/              # [authoring view only] Held-out ground truth (sealed server-side)
+    ├── solution/
+    │   ├── solve.sh             # [authoring view only] Reference oracle solution
+    │   └── starter.sh           # [optional, authoring view only] Baseline starter script
+    └── milestone/
+        └── seed/                # [milestone paradigm only] Initial Progress Map JSONL snapshot
+```
+
+### Package Views
+
+| View | Purpose | Organizer Material (`solution/`, `tests/hidden/`) |
+| --- | --- | --- |
+| `authoring` | Local testing & trusted submission to HFM | Included locally; stripped and sealed server-side before participant runs |
+| `sealed` | Direct participant-safe execution | Excluded; carries encrypted `tests/hidden.enc` + `tests/heldout.json` when needed |
+| `public` | Public Mission Card download & reproduction | Excluded completely (participant-visible files only) |
+
+---
+
+## Supported Paradigms
+
+| Paradigm | Best For | Verifier Output |
+| --- | --- | --- |
+| `opt` | Algorithmic, ML, scientific & systems optimization with a numeric objective | `reward.json` (`{"reward": <finite number>}`) against measured `baseline` & `threshold` |
+| `milestone` | Frontier open problems decomposed into verifiable subgoals (e.g. Lean 4 proofs) | `milestone_entries.json` against read-only `MILESTONE_SNAPSHOT_DIR` (Progress Map v0.2) |
+
+See [spec/mission-spec-v0.1.md](spec/mission-spec-v0.1.md) for the complete container, Dual-Exit Verifier, Dockerfile, and `[[assets]]` specification.
+
+---
+
+## CLI Reference
+
+| Command | Description |
+| --- | --- |
+| `hfm auth` | `set-key`, `login`, `whoami`, `create-key`, `list-keys`, `revoke-key`, `profiles` |
+| `hfm mission` | `init`, `sync`, `lint`, `test`, `pack`, `inspect`, `submit`, `status`, `list` |
+| `hfm asset` | `push`, `list`, `delete` large content-addressed datasets and model weights |
+| `hfm live` | `list`, `overview`, `board`, `tasks`, `experiments`, `trees`, `milestone` |
+| `hfm watch <task_id>` | Stream live phase and status updates until task completion |
+| `hfm result <task_id>` | Fetch final task score, clean-verify status, and built image digest |
+| `hfm debug` | `ls`, `read`, `traj`, `artifacts`, `build-logs`, `task` |
+
+Full CLI workflow and examples: [`skills/hfm-mission/references/hfm-cli-workflow.md`](skills/hfm-mission/references/hfm-cli-workflow.md).
+
+---
+
+## Examples
+
+Two runnable reference missions are included and tested:
+
+| Example | Paradigm | Verify Mode | Description |
+| --- | --- | --- | --- |
+| [`examples/optimization-cpu`](examples/optimization-cpu/) | `opt` | `same-sandbox` | Weighted bin-packing optimization on CPU with starter & oracle solutions |
+| [`examples/clean-verify-sealed`](examples/clean-verify-sealed/) | `opt` | `clean-sandbox` | Regression benchmark with held-out `tests/hidden/` ground truth |
+
+Run strict lint and offline Docker 4-way verification on either example:
 
 ```bash
+hfm mission lint examples/optimization-cpu
+hfm mission test examples/optimization-cpu
+```
+
+---
+
+## Repository Layout
+
+```text
+.
+├── spec/                  # .mission v0.1 specification & JSON Schemas (mission, manifest, error codes)
+├── src/hfm_cli/           # Zero-dependency Python 3.11+ unified `hfm` CLI
+├── skills/hfm-mission/    # Installable Agent Skill (SKILL.md, references/, bundled zero-dep CLI)
+├── examples/              # Verified sample missions (opt + clean-sandbox)
+├── scripts/               # Skill bundle sync & check tooling
+└── tests/                 # End-to-end unit, schema, packer, Docker, and mock-API tests
+```
+
+## Development
+
+```bash
+# Re-sync bundled skill CLI after modifying src/hfm_cli/
 python3 scripts/sync_skill_bundle.py
+
+# Run full test suite (includes offline Docker verification when Docker is available)
 python3 -m unittest discover -s tests -v
 ```
+
+## License
+
+[MIT](LICENSE)
