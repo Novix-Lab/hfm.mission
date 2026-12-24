@@ -6,8 +6,8 @@
 
 <p align="center">
   <a href="spec/mission-spec-v0.1.md"><img src="https://img.shields.io/badge/spec-v0.1-9AC554?style=flat-square&labelColor=111314" alt="Spec v0.1" /></a>
+  <a href="spec/mission-spec-v0.1.md"><img src="https://img.shields.io/badge/harbor-compatible-F2F3EB?style=flat-square&labelColor=111314" alt="Harbor-compatible" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-F2F3EB?style=flat-square&labelColor=111314" alt="Python 3.11+" /></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/dependencies-0-F2F3EB?style=flat-square&labelColor=111314" alt="Zero Dependencies" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F2F3EB?style=flat-square&labelColor=111314" alt="MIT License" /></a>
 </p>
 
@@ -28,7 +28,7 @@ A **`.mission`** archive packages a verifiable scientific, mathematical, or engi
 - **Deterministic & Harbor-compatible** — Reproducible gzipped tar (`mtime=0`, lexicographic order, `mission.manifest.json` first with SHA-256 digests) that runs directly with upstream `harbor run`.
 - **Offline 4-way Docker verification** — No-network, non-root checks validate apparatus faults (Dual-Exit Contract), empty/starter baseline, reference oracle improvement, and anti-cheat forged-reward resistance before submission.
 - **Two research paradigms** — Scalar metric optimization (`opt`, including noise-aware problems) and decomposed Progress Map verifiers (`milestone`, Schema v0.2) for open frontier problems.
-- **Zero-dependency Agent Skill & CLI** — Works out of the box with Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`, or standalone via `uv` / `pip`.
+- **Native Agent Skill & CLI** — Works out of the box with Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`, or standalone via `uv` / `pip`.
 
 ---
 
@@ -40,7 +40,7 @@ A **`.mission`** archive packages a verifiable scientific, mathematical, or engi
 npx skills add Novix-Lab/hfm.mission
 ```
 
-Installs [`skills/hfm-mission/`](skills/hfm-mission/) along with a self-contained, zero-dependency `hfm` CLI inside the skill directory — no extra packages required.
+Installs [`skills/hfm-mission/`](skills/hfm-mission/) with a self-contained `hfm` CLI bundled inside the skill directory — ready to use with no extra setup.
 
 ### Option 2: Standalone `hfm` CLI
 
@@ -50,7 +50,7 @@ uv tool install git+https://github.com/Novix-Lab/hfm.mission.git
 uv tool install .
 ```
 
-Requires **Python 3.11+** (standard library only) and **Docker** for offline `hfm mission test`.
+Requires **Python 3.11+** and **Docker** (for offline `hfm mission test`).
 
 ---
 
@@ -166,8 +166,8 @@ hfm mission test examples/optimization-cpu
 .
 ├── assets/                # Brand mark & README banner SVGs
 ├── spec/                  # .mission v0.1 specification & JSON Schemas (mission, manifest, error codes)
-├── src/hfm_cli/           # Zero-dependency Python 3.11+ unified `hfm` CLI
-├── skills/hfm-mission/    # Installable Agent Skill (SKILL.md, references/, bundled zero-dep CLI)
+├── src/hfm_cli/           # Unified `hfm` CLI (Python 3.11+)
+├── skills/hfm-mission/    # Installable Agent Skill (SKILL.md, references/, bundled CLI)
 ├── examples/              # Verified sample missions (opt + clean-sandbox)
 ├── scripts/               # Skill bundle sync & check tooling
 └── tests/                 # End-to-end unit, schema, packer, Docker, and mock-API tests

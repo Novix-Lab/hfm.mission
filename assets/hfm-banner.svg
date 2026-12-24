@@ -43,13 +43,13 @@
     <rect x="18" y="42" width="318" height="32" rx="6" fill="#090B0A" stroke="#222824"/>
     <text x="30" y="62" fill="#9AC554" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">$</text>
     <text x="45" y="62" fill="#F2F3EB" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.2">npx skills add Novix-Lab/hfm.mission</text>
-    <text x="20" y="98" fill="#7D8580" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.1">PARADIGMS &amp; RUNTIME</text>
-    <rect x="20" y="107" width="52" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
-    <text x="46" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">opt</text>
-    <rect x="80" y="107" width="94" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
-    <text x="127" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">milestone</text>
-    <rect x="182" y="107" width="108" height="20" rx="4" fill="#151817" stroke="#2D3330"/>
-    <text x="236" y="121" text-anchor="middle" fill="#B5BCB7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">0-dep CLI</text>
+    <text x="20" y="98" fill="#7D8580" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.1">PARADIGMS &amp; VERIFICATION</text>
+    <rect x="20" y="107" width="48" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
+    <text x="44" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">opt</text>
+    <rect x="76" y="107" width="90" height="20" rx="4" fill="#1A2219" stroke="#394B32"/>
+    <text x="121" y="121" text-anchor="middle" fill="#C9E697" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">milestone</text>
+    <rect x="174" y="107" width="118" height="20" rx="4" fill="#151817" stroke="#2D3330"/>
+    <text x="233" y="121" text-anchor="middle" fill="#B5BCB7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">docker-verify</text>
   </g>
 
   <!-- Bottom footer strip -->
