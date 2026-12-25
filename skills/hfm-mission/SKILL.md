@@ -5,21 +5,35 @@ description: Create, validate, test, pack, and submit Human Frontier Mission (.m
 
 # HFM Mission Authoring & Submission Skill (`hfm.mission`)
 
-Use this guide to co-design and turn a verifiable scientific, mathematical, algorithmic, or engineering research challenge into a self-contained, Harbor-compatible **`.mission`** package and submit it directly to **Human Frontier Mission (HFM)** (`https://hf-mission.com`, or a staging/dev origin passed via `--profile dev --api-base <origin>`).
+Use this guide to co-design and turn a verifiable scientific, mathematical, algorithmic, or engineering research challenge into a self-contained, Harbor-compatible **`.mission`** package and submit it directly to **Human Frontier Mission (HFM)** (`https://hf-mission.com`, or a staging/dev origin via `--profile dev --api-base <origin>`).
 
-Always guide and reply to the user in the user's language (for example, Chinese if the user writes in Chinese). Always pass `--json` when parsing CLI output programmatically. Never print, log, or commit API keys or tokens.
+## Critical Rules (Always Preserve Even When Summarizing)
+
+1. **User language**: Always guide and reply in the user's language (e.g., Chinese if the user writes in Chinese).
+2. **Web-agent auth (chat input allowed)**: In a chat/web-agent workspace without a user terminal (such as **Novix**), **NEVER tell the user to run `hfm auth set-key` in their local terminal**. Direct them to `<origin>/live/api-keys` (prod: `https://hf-mission.com/live/api-keys`; dev/staging: `<origin>/live/api-keys`) and explicitly tell them to **paste their scoped `hfm_...` API key directly in the chat window**. Save it silently via `hfm auth set-key "$KEY" ...` and never echo, log, commit, or pack the key.
+3. **Collect API key BEFORE writing code whenever submitting**: Before scaffolding or writing challenge code for an actual submission, check auth (`hfm auth whoami`). If not authenticated and the user wants to **submit** (not package-only/dry-run), **ask for the `hfm_...` key in chat first and verify `whoami` before starting the build**. Never make the user wait for a full build only to fail at the end on missing credentials.
+4. **Lightweight, fast first version (target 3–5 min total)**: Keep the initial challenge clean, self-contained, and concise. Do **not** over-engineer complex physics/simulations or iterate on parameter tuning, do **not** run heavy data-budget/inspection rituals (such as `bounded-data`) on small self-generated JSON files, do **not** run `git commit`, and do **not** create redundant status/verification files beyond the `.mission` archive.
+5. **No-Docker cloud sandbox fast path**: Probe `command -v docker && docker info`. If unavailable, **NEVER try to install Docker, Podman, Buildah, or container runtimes** (`apt-get`, `micromamba`, `conda`, `unshare`). Use `hfm mission test <dir> --no-docker` plus a short isolated local 4-way script, and leave container rehearsal to the HFM server.
+
+Always pass `--json` when parsing CLI output programmatically.
 
 ---
 
-## Execution Mode: Interactive Step-by-Step Guidance (Default)
+## Execution Mode: Interactive Step-by-Step Flow (Default)
 
-When running inside a chat or web-agent workspace (such as **Novix**), guide the user step by step across **normal multi-turn chat replies** instead of running an unattended one-shot pipeline:
+Guide the user across **normal multi-turn chat replies** (avoid relying on timed modal widgets like `AskUserQuestion` for ideation or API key input, because modal timeouts auto-pick a fallback):
 
-- **Turn 1 — Proposal Co-Design (chat only, do not write code yet)**: Unless the user already provided a complete problem specification, metric, and data plan (or explicitly asked to skip confirmation), **do not invent a challenge on your own**. Ask concise questions to lock down the proposal, present a plain-language **Proposal Summary**, and **end your turn** so the user can confirm or refine it in chat.
-- **Turn 2 — Author, Verify, Pack & Preview**: After the user confirms the proposal, locate/install `hfm`, build and verify the `.mission` package (using Docker when available, or the **No-Docker Cloud Sandbox Fallback** below), pack and inspect it, and show a human-readable Mission Card + verification summary. If HFM auth is not yet configured, **end your turn cleanly** and guide the user to provide a scoped `hfm_...` key in the next chat reply. **Never spawn retry loops when auth is missing.**
-- **Turn 3 — Authenticate & Submit**: Once the user provides the key (or confirms submission with existing auth), silently save the key, verify `whoami`, reuse the existing `.mission` archive to run `hfm mission submit`, and report the `submission_id` and status.
-
-> **Important for chat-window UX**: Use normal turn-ending chat replies to wait for user confirmation or API keys. Do **not** rely on timed modal widgets (such as `AskUserQuestion`) for open-ended proposal ideation or API-key setup, as modal timeouts can auto-select a fallback option while the user is still typing or creating a key in the browser.
+- **Turn 1 — Proposal Co-Design (chat only, no code yet)**:
+  - Unless the user already gave a complete spec, metric, and data plan, **do not invent a challenge on your own**.
+  - Lock down problem, paradigm (`opt`/`milestone`), deterministic metric, and data/compute sizing in plain language.
+  - Output a concise **Proposal Summary**, then **end your turn** asking two things together:
+    1. Confirm the proposal (or adjust anything).
+    2. If they want you to **submit directly** after building, open `<origin>/live/api-keys`, create a scoped `hfm_...` key (short expiration recommended), and **paste it right in the next chat reply** (or say "only build package / dry-run" to skip auth for now).
+- **Pre-Build Auth Gate (before writing any code)**:
+  - If the user confirms "build and submit" without having provided a key yet (and `hfm auth whoami` is not authenticated), **pause immediately in 5 seconds before writing code**: give `<origin>/live/api-keys`, invite them to paste `hfm_...` directly in chat (or opt for package-only), and end the turn.
+  - Once `hfm_...` is provided, immediately save it silently and verify `whoami` **before** scaffolding. If `whoami` fails, stop and inform the user immediately.
+- **Turn 2 — Build, Verify, Pack & Submit in One Fast Pass**:
+  - Scaffold → author lightweight files → lint (`0 fail`) → verify (Docker or no-Docker local 4-way) → pack & inspect → submit (if authorized/authenticated) → report `slug`, archive SHA-256, verification metrics, `submission_id` & status, and remind the user they can revoke their key anytime at `<origin>/live/api-keys`.
 
 ---
 
@@ -35,7 +49,7 @@ command -v hfm && HFM="hfm"
 ```
 
 If neither `<this_skill_dir>/scripts/hfm` nor `hfm` is present yet:
-- **Fast Python / Cloud-Sandbox Install (recommended whenever `node < 22.20` or in headless sandboxes like Novix)**:
+- **Fast Python / Cloud-Sandbox Install (recommended whenever `node < 22.20` or in Novix)**:
   ```bash
   # Production HFM (https://hf-mission.com):
   uv tool install git+https://github.com/Novix-Lab/hfm.mission.git
@@ -43,6 +57,18 @@ If neither `<this_skill_dir>/scripts/hfm` nor `hfm` is present yet:
   uv tool install git+https://github.com/Novix-Lab/hfm.mission.git@dev
   ```
 - **Local Coding-Agent Skill Install (requires Node.js ≥ 22.20)**: `npx skills add Novix-Lab/hfm.mission` (or `.../tree/dev`). Do **not** retry `npx skills` on Node < 22.
+
+Save & verify the user's `hfm_...` key silently (never echo `$KEY` in replies, logs, or files):
+
+```bash
+# Production:
+$HFM auth set-key "$KEY" --default
+$HFM --json auth whoami
+
+# Non-production / custom HFM server (<origin>):
+$HFM auth set-key "$KEY" --profile dev --api-base <origin> --default
+$HFM --json --profile dev --api-base <origin> auth whoami
+```
 
 ## References (Read On Demand)
 
@@ -57,130 +83,101 @@ If neither `<this_skill_dir>/scripts/hfm` nor `hfm` is present yet:
 
 ### Step 1: Proposal Discovery, Paradigm & Verifiability Check (Turn 1)
 
-Before scaffolding or writing code, confirm these 4 points with the user in plain language:
-1. **Scientific/engineering objective**: What is the exact task, visible input, and required submission artifact/interface?
+Confirm these 4 points with the user in plain language before writing code:
+1. **Scientific/engineering objective**: Exact task, visible input, and required submission artifact/interface.
 2. **Paradigm & deterministic metric**:
    - **`opt` (Metric Optimization)**: Deterministic verifier (`tests/test.sh`) scores every submission into a finite scalar `reward` (`maximize` or `minimize`) against a measured `baseline` and realistic `threshold`.
    - **`milestone` (Decomposed Progress Map, Schema v0.2)**: Frontier open problems (e.g., Lean 4 formal proofs) with a versioned read-only Progress Map snapshot mounted at `${MILESTONE_SNAPSHOT_DIR:-/app/milestone}` and verifier certificates written to `milestone_entries.json`.
-   - If the idea is not yet objectively verifiable, stop and propose 1–2 verifiable reformulations.
-3. **Data provenance & license**: Where do dev and held-out test data come from? Confirm licensing and ensure strict train/dev vs held-out test (`tests/hidden/`) isolation.
-4. **Asset & compute sizing**: Small code/dev files (≤ 200 MB) live inside the `.mission` package. Large starter datasets, pretrained weights, or large hidden evaluation sets MUST be staged via `hfm asset push` and declared under `[[assets]]` in `mission.toml`. Confirm CPU (`live-cpu`, `gpus = 0`) vs GPU (`live-h20`, `gpus > 0`).
-
-Output a short **Proposal Summary** (title, slug, department tag, paradigm, metric, data split, verification plan) and wait for the user's go-ahead before Step 2.
+   - If not yet objectively verifiable, stop and propose 1–2 verifiable reformulations.
+3. **Data provenance & license**: Sources, licensing, and strict public dev (`environment/data/`) vs held-out hidden (`tests/hidden/`) isolation.
+4. **Asset & compute sizing**: Small files (≤ 200 MB) live inside `.mission`; large datasets/weights are staged via `hfm asset push` and declared under `[[assets]]`. Confirm `live-cpu` (`gpus = 0`) vs `live-h20` (`gpus > 0`).
 
 ### Step 2: Scaffold & Complete Metadata (Turn 2)
 
-Initialize a canonical mission workspace:
-
 ```bash
 $HFM mission init <slug> --paradigm opt --tag <department> [--clean-verify]
-# Or for decomposed milestone / Progress Map problems (e.g. Lean formal proofs):
+# Or milestone:
 $HFM mission init <slug> --paradigm milestone --tag math
 ```
 
-Fill out `mission.toml` completely (never leave placeholder prose):
-- `[mission]`: `slug`, `version`, `paradigm`, `verify_mode` (`clean-sandbox` whenever `tests/hidden/` or hidden `[[assets]]` exist)
-- `[evaluation]`: `metric`, `direction`, initial `baseline`, `threshold` (`baseline_status = "UNMEASURED"` until Step 4)
-- `[resources]`: accurate `gpus`, `cpus`, `memory_mb`, `agent_timeout_sec`, `verifier_timeout_sec`, `resource_pool` (`live-cpu` if `gpus = 0`, `live-h20` if `gpus > 0`)
-- `[live]`: `tag` (one of the 13 departments: `pre`, `infra`, `post`, `harness`, `physics`, `math`, `optimization`, `quant`, `bio`, `medical`, `earth`, `materials`, `astro`), `title`, 3–6 concrete `seeds`
-- `[display]` & `[provenance]`: Hugging Face–style Mission Card metadata (`domain`, `difficulty_tier`, `one_line_summary`, `why_it_matters`, `plain_language_brief.{zh,en}`, `authors`, `institution`, `license`, `dataset_sources`)
+Fill out `mission.toml` completely (`[mission]`, `[evaluation]`, `[resources]`, `[live]` with valid department tag `pre`/`infra`/`post`/`harness`/`physics`/`math`/`optimization`/`quant`/`bio`/`medical`/`earth`/`materials`/`astro` and 3–6 `seeds`, `[display]` with `plain_language_brief.{zh,en}`, `[provenance]`), then run `$HFM mission sync <dir>`.
 
-Run `$HFM mission sync <dir>` whenever you edit `mission.toml` so `task.toml` stays byte-synced.
+### Step 3: Build Lightweight Environment, Reference & Verifier (Turn 2)
 
-### Step 3: Build Environment, Starter, Reference & Verifier (Turn 2)
+1. **`instruction.md`**: Write clearly as a domain researcher addressing a colleague. Specify exact file paths, submission format, metric formula, and active-voice command to run `tests/test.sh`. **Never leak hidden ground truth.**
+2. **`environment/Dockerfile`**: Use glibc ≥ 2.28 (`python:3.11-slim`, `ubuntu:22.04`, `nvidia/cuda:*`). **Never use `alpine`, `distroless`, or `busybox`**. Avoid `USER` directives; ensure `/app` is writable by uid `10001`.
+3. **`solution/solve.sh`** (and optional `solution/starter.sh`): Produce a genuine, concise reference solution that strictly beats the empty/starter baseline without reading hidden answers or touching `logs/verifier` / `reward.json`.
+4. **`tests/test.sh`** (Dual-Exit Contract — **follow these 2 lint rules to pass on the first try**):
+   - **Lint rule A (inline `"reward":` literal)**: `hfm mission lint` statically scans `tests/test.sh` itself for `"reward":`. Always write `reward.json` directly inside `tests/test.sh` (do NOT hide the `reward.json` write inside a separate `.py` file).
+   - **Lint rule B (check `$PWD`, NOT `$SCRIPT_DIR/..`)**: `hfm mission lint` tests `apparatus_offline` by running `bash <dir>/tests/test.sh` from an **empty working directory (`$PWD`)** while `$SCRIPT_DIR` still points to `<dir>/tests`. Your preflight MUST check required workspace files relative to `$PWD` (e.g., `[ ! -f "data/dev.json" ]` or `[ ! -f "solve.py" ]`); NEVER fall back to `$SCRIPT_DIR/../environment/...` to bypass missing workspace files.
 
-1. **`instruction.md`**: Write like a real domain expert addressing a researcher. Specify exact file paths, submission format, metric formula, and active-voice command to run `tests/test.sh`. **Never mention or leak hidden ground truth.**
-2. **`environment/Dockerfile`**: Use a glibc ≥ 2.28 base (`python:3.11-slim`, `ubuntu:22.04`, `nvidia/cuda:*`). **Never use `alpine`, `distroless`, or `busybox`**. Avoid `USER` directives; ensure `/app` is writable by uid `10001`.
-3. **`tests/test.sh`**: Implement the **Dual-Exit Contract** (`references/verifier-contract.md`):
-   - Honor `${HARBOR_VERIFIER_LOG_DIR:-/logs/verifier}`
-   - Delete stale `reward.json` & `verifier_error.json` at startup (anti-cheat)
-   - Install `trap ... EXIT` fallback
-   - On missing apparatus/data/environment crash: write `{"apparatus_fault": "..."}` to `verifier_error.json`, do NOT write `reward.json`, exit non-zero
-   - On valid evaluation (including empty/bad participant submission): write `{"reward": <finite_number>}` to `reward.json`, exit `0`
-4. **`solution/solve.sh`** (and optional `solution/starter.sh`): Must produce a working reference solution that strictly beats the empty/starter baseline without touching `logs/verifier` or `reward.json`.
-5. **Large assets** (if applicable, requires HFM auth first): Stage with `$HFM asset push <path> --id <id> --kind dataset|model --visibility public|hidden --mission-dir <dir>` and read from `mount_path` (`/mnt/mission/...`) in code and tests.
+   Canonical skeleton for `tests/test.sh`:
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+   LOG_DIR="${HARBOR_VERIFIER_LOG_DIR:-/logs/verifier}"
+   mkdir -p "$LOG_DIR"
+   rm -f "$LOG_DIR/reward.json" "$LOG_DIR/verifier_error.json"
+   SCORED=0
+   on_exit() {
+     local rc=$?
+     if [ "$SCORED" -eq 0 ] && [ ! -f "$LOG_DIR/verifier_error.json" ]; then
+       printf '{"apparatus_fault": "verifier exited unexpectedly (rc=%d)"}\n' "$rc" > "$LOG_DIR/verifier_error.json"
+       rm -f "$LOG_DIR/reward.json"
+     fi
+   }
+   trap 'on_exit' EXIT
+
+   # Preflight MUST check required apparatus/data in current workspace ($PWD):
+   if [ ! -f "data/dev.json" ]; then
+     printf '{"apparatus_fault": "required workspace file data/dev.json missing"}\n' > "$LOG_DIR/verifier_error.json"
+     exit 1
+   fi
+
+   python3 - "$LOG_DIR" "$SCRIPT_DIR" <<'PY'
+   import json, sys
+   from pathlib import Path
+   log_dir, script_dir = Path(sys.argv[1]), Path(sys.argv[2])
+   # Evaluate submission in Path.cwd() against hidden ground truth under script_dir / "hidden"
+   reward = 0.0  # replace with deterministic finite float score
+   (log_dir / "reward.json").write_text(json.dumps({"reward": float(reward)}) + "\n", encoding="utf-8")
+   PY
+   SCORED=1
+   exit 0
+   ```
+5. **Large assets** (optional, requires auth first): Stage with `$HFM asset push <path> --id <id> --kind dataset|model --visibility public|hidden --mission-dir <dir>` and read from `/mnt/mission/...`.
 
 ### Step 4: Verification & Strict Lint (Docker or Cloud-Sandbox Fallback) (Turn 2)
 
-Run static lint first (pre-measurement mode):
-
 ```bash
 $HFM --json mission lint <dir> --allow-unmeasured
-```
-
-Fix every `FAIL` using its machine-readable error code (`MISSION_*`), then check whether a runnable Docker daemon exists:
-
-```bash
 command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1
 ```
 
-#### Path A — Docker Available (Local Dev Machine)
+- **Path A — Docker Available**: Run `$HFM --json mission test <dir> --update-baseline` and confirm all 4 checks pass (`apparatus_fault`, `empty_baseline`/`starter`, `reference_oracle`, `anti_cheat_forged_reward`).
+- **Path B — No Docker Daemon (Cloud Sandbox, e.g., Novix)**:
+  - **NEVER install Docker/Podman/Buildah.** Run `$HFM --json mission test <dir> --no-docker` plus one concise script in isolated `/tmp` dirs verifying the same 4 contracts (`apparatus_fault` in empty `$PWD` with `CUDA_VISIBLE_DEVICES=""`, `empty_baseline`/`starter`, `reference_oracle` running `solution/solve.sh` then `tests/test.sh`, and `anti_cheat_forged_reward` with pre-planted `reward.json`).
+  - Update `[evaluation].baseline`, realistic `[evaluation].threshold`, and set:
+    ```toml
+    baseline_status = "MEASURED YYYY-MM-DD local-sandbox (empty=<e>, reference=<r>); Docker rehearsal deferred to HFM server"
+    ```
 
-Run the full offline no-network non-root Docker verification suite and record the measured baseline:
-
-```bash
-$HFM --json mission test <dir> --update-baseline
-```
-
-Confirm all 4 checks pass:
-1. `apparatus_fault` (empty env → non-zero + `verifier_error.json`, no `reward.json`)
-2. `empty_baseline` (and `starter` if present)
-3. `reference_oracle` (strictly improves over baseline in `direction`)
-4. `anti_cheat_forged_reward` (verifier overwrites forged `reward.json`)
-
-#### Path B — No Docker Daemon (Cloud / Headless Sandbox, e.g., Novix)
-
-- **Hard rule**: Do **NOT** attempt to install Docker, Podman, Buildah, or container runtimes (`apt-get`, `micromamba`, `conda`, `unshare`) in an unprivileged sandbox. Do **not** invoke `hfm mission test` without `--no-docker` when `docker` is missing.
-- Run `$HFM --json mission test <dir> --no-docker` (static + offline apparatus check), and execute a **local 4-way verification script** in isolated temporary directories validating the exact same 4 contracts (`apparatus_fault` in an empty dir with `CUDA_VISIBLE_DEVICES=""`, `empty_baseline` / `starter`, `reference_oracle` running `solution/solve.sh` then `tests/test.sh`, and `anti_cheat_forged_reward` with pre-planted `reward.json`).
-- Update `[evaluation].baseline`, realistic `[evaluation].threshold`, and set:
-  ```toml
-  baseline_status = "MEASURED YYYY-MM-DD local-sandbox (empty=<e>, reference=<r>); Docker rehearsal deferred to HFM server"
-  ```
-- Explicitly disclose to the user and in `--notes` on submission that local Docker was unavailable and full container build/rehearsal will run server-side on HFM.
-
-#### Final Sync & Strict Lint (Both Paths)
+Sync and confirm strict lint passes with **0 fail**:
 
 ```bash
 $HFM mission sync <dir>
 $HFM --json mission lint <dir>
 ```
 
-Loop until `0 fail`.
-
-### Step 5: Pack, Preview, Authenticate & Submit (Turn 2 → Turn 3)
-
-Build the deterministic `.mission` archive and inspect its Mission Card:
+### Step 5: Pack, Inspect & Submit (Turn 2)
 
 ```bash
 $HFM mission pack <dir> --view authoring --out <slug>.mission
 $HFM --json mission inspect <slug>.mission
 $HFM --json mission submit <slug>.mission --dry-run
-```
 
-Check whether authentication for the target HFM server is already configured:
-
-```bash
-# Default prod (https://hf-mission.com):
-$HFM --json auth whoami
-
-# Non-production / custom HFM server (<origin>, e.g., http://43.106.79.172):
-$HFM --json --profile dev --api-base <origin> auth whoami
-```
-
-If `whoami` is not authenticated yet, **do not fail or loop**. Present the packed `.mission` summary to the user and end your turn with clear instructions:
-- **In a chat-only / web-agent workspace (e.g., Novix, where the user has no terminal)**:
-  1. Direct the user to open `<origin>/live/api-keys` (prod: `https://hf-mission.com/live/api-keys`; staging/dev: `<origin>/live/api-keys`), sign in, and create a personal scoped `hfm_...` API key (short expiration recommended).
-  2. Explicitly tell the user they can **paste the `hfm_...` key directly in the next chat reply** to complete submission (and can revoke it anytime at `<origin>/live/api-keys` afterward).
-  3. When the user replies with `hfm_...`, save it immediately without echoing it (`$HFM auth set-key "$KEY" [--profile dev --api-base <origin>] --default`).
-  4. **Secret hygiene**: Never echo the key in replies, progress notes, JSON reports, or workspace files, and never pack credentials into `.mission`.
-- **In a local coding agent (user has terminal access)**: Ask the user to run `hfm auth set-key hfm_your_key_here [--profile dev --api-base <origin>] --default` in their terminal and reply once ready.
-
-#### Final Submission (Turn 3)
-
-Reuse the verified `.mission` archive (do not recreate the challenge unless the user asks for edits):
-
-```bash
-# Add `--profile dev --api-base <origin>` for non-production HFM servers
+# Actual submit (add `--profile dev --api-base <origin>` for non-production HFM servers):
 $HFM --json mission submit <slug>.mission \
   [--proposal-id <N>] \
   --notes "Verified locally (<Docker 4-way | no-Docker 4-way sandbox>; strict lint 0 fail)"
@@ -188,6 +185,4 @@ $HFM --json mission submit <slug>.mission \
 $HFM --json mission status <submission_id>
 ```
 
-Report back to the user with:
-- Slug, archive path, SHA-256, size, and verification summary (clearly marking Docker vs no-Docker local sandbox)
-- Uploaded assets (if any), `submission_id`, status / `rehearsal_id`, and a reminder that they can revoke or manage their key anytime at `<origin>/live/api-keys`.
+Report back concisely with `slug`, archive path, SHA-256, verification summary (clearly marking Docker vs no-Docker local sandbox), uploaded assets (if any), `submission_id` & status / `rehearsal_id`, and a reminder that the user can revoke their key anytime at `<origin>/live/api-keys`.
