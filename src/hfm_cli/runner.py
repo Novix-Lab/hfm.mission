@@ -24,7 +24,12 @@ from hfm_cli.packer import TEST_REPORT_FILENAME
 
 
 def _docker_available() -> bool:
-    proc = subprocess.run(["docker", "info"], capture_output=True, text=True, check=False)
+    try:
+        proc = subprocess.run(
+            ["docker", "info"], capture_output=True, text=True, check=False, timeout=15,
+        )
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+        return False
     return proc.returncode == 0
 
 

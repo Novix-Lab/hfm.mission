@@ -13,6 +13,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -116,6 +117,44 @@ class TestPackerAndViews(unittest.TestCase):
                         dst.addfile(m)
             t_res, _ = linter.lint_archive(tampered, allow_unmeasured=True, run_offline_probe=False)
             self.assertTrue(any(r.code == "MISSION_MANIFEST_HASH_MISMATCH" and r.status == "FAIL" for r in t_res))
+
+
+class TestRunner(unittest.TestCase):
+    def test_docker_available_returns_false_when_probe_raises(self):
+        for error in (
+            FileNotFoundError("docker"),
+            OSError("could not launch docker"),
+            subprocess.TimeoutExpired(["docker", "info"], timeout=15),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with mock.patch.object(runner.subprocess, "run", side_effect=error) as run:
+                    self.assertFalse(runner._docker_available())
+                run.assert_called_once_with(
+                    ["docker", "info"], capture_output=True, text=True, check=False, timeout=15,
+                )
+
+    def test_mission_test_reports_skipped_when_docker_unavailable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "docker-unavailable"
+            scaffold.init_mission("docker-unavailable", d)
+            with mock.patch.object(runner, "_docker_available", return_value=False) as available:
+                report = runner.run_mission_test(d, use_docker=True)
+
+        available.assert_called_once_with()
+        self.assertFalse(report["passed"])
+        self.assertTrue(report["checks"]["docker"]["skipped"])
+
+    def test_mission_test_passes_static_lint_with_docker_disabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "docker-disabled"
+            scaffold.init_mission("docker-disabled", d)
+            with mock.patch.object(runner, "_docker_available") as available:
+                report = runner.run_mission_test(d, use_docker=False)
+
+        available.assert_not_called()
+        self.assertTrue(report["passed"])
+        self.assertFalse(report["docker_used"])
+        self.assertTrue(report["checks"]["static_lint"]["ok"])
 
 
 class TestSkillBundleAndExamples(unittest.TestCase):
