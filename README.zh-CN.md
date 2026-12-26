@@ -32,6 +32,7 @@
 - **确定性打包 & 兼容 Harbor** — 生成字节级可复现的 `tar.gz` 归档（`mtime=0`、字典序、`mission.manifest.json` 置于首项并记录全文件 SHA-256），可直接用于上游 `harbor run`。
 - **离线 4 项 Docker 验收** — 在断网、非 root 容器内自动校验装置故障（双出口契约）、空提交/起步基线、参考解法增益以及防伪造 `reward.json` 作弊检测。
 - **双范式支持** — 同时支持标量指标优化（`opt`，含噪声敏感问题）与面向开放前沿问题的里程碑拆解 / 进度地图校验器（`milestone`，Progress Map Schema v0.2）。
+- **统一本地 HTML 可视化预览（`hfm preview`）** — 出完题后一键在 `http://127.0.0.1:8787` 启动离线单文件可视化报告（也支持 `--no-serve --out` 导出便携 HTML），统一展示标量基准阶梯 / 交互式进度地图泳道、4 项 Docker 验收矩阵、静态检查门禁、隔离边界与源码浏览器。
 - **原生 Agent Skill & 统一 CLI** — 通过 `npx skills` 一键接入 Claude Code、Codex、Cursor、Antigravity 等编码智能体，也可通过 `uv` / `pip` 独立安装命令行工具。
 
 ---
@@ -74,7 +75,8 @@ hfm asset push ./data/dev --id dev-data --kind dataset --visibility public --mis
 # 4. 运行离线断网、非 root Docker 4 项验收并实测基线分数
 hfm mission test ./my-problem --update-baseline
 
-# 5. 严格静态检查、确定性打包并预览 Mission Card
+# 5. 本地可视化预览（localhost HTML 报告）、严格静态检查、确定性打包并查验 Mission Card
+hfm preview ./my-problem
 hfm mission lint ./my-problem
 hfm mission pack ./my-problem --view authoring --out my-problem.mission
 hfm mission inspect my-problem.mission
@@ -135,7 +137,8 @@ hfm mission status <submission_id>
 | 命令组 | 功能说明 |
 | --- | --- |
 | `hfm auth` | `set-key`、`login`、`whoami`、`create-key`、`list-keys`、`revoke-key`、`profiles` |
-| `hfm mission` | `init`、`sync`、`lint`、`test`、`pack`、`inspect`、`submit`、`status`、`list` |
+| `hfm mission` | `init`、`sync`、`lint`、`test`、`pack`、`inspect`、`preview`、`submit`、`status`、`list` |
+| `hfm preview <target>` | 在 `localhost` 启动统一本地 HTML 可视化预览（支持 `--no-serve --out` 导出单文件 HTML） |
 | `hfm asset` | `push`、`list`、`delete` 内容寻址大型数据集与模型权重 |
 | `hfm live` | `list`、`overview`、`board`、`tasks`、`experiments`、`trees`、`milestone` |
 | `hfm watch <task_id>` | 实时跟踪任务阶段与状态直至结束 |
@@ -160,6 +163,7 @@ hfm mission status <submission_id>
 ```bash
 hfm mission lint examples/optimization-cpu
 hfm mission test examples/optimization-cpu
+hfm preview examples/clean-verify-sealed
 ```
 
 ---

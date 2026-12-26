@@ -1,6 +1,6 @@
 ---
 name: hfm-mission
-description: Create, validate, test, pack, and submit Human Frontier Mission (.mission) Harbor-compatible research challenge packages, push large starter datasets/models to HFM asset staging, and observe HFM Live tracks and tasks. Use when the user asks to create an HFM mission, build a .mission package, convert a scientific problem or Harbor task into .mission format, validate/lint/test a .mission archive, push mission assets, or submit/observe tasks on HFM.
+description: Create, validate, test, locally visualize, pack, and submit Human Frontier Mission (.mission) Harbor-compatible research challenge packages, push large starter datasets/models to HFM asset staging, and observe HFM Live tracks and tasks. Use when the user asks to create an HFM mission, build a .mission package, convert a scientific problem or Harbor task into .mission format, validate/lint/test/preview/visualize a .mission directory or archive on localhost, push mission assets, or submit/observe tasks on HFM.
 ---
 
 # HFM Mission Authoring & Submission Skill (`hfm.mission`)
@@ -170,7 +170,18 @@ $HFM mission sync <dir>
 $HFM --json mission lint <dir>
 ```
 
-### Step 5: Pack, Inspect & Submit (Turn 2)
+### Step 5: Preview, Pack, Inspect & Submit (Turn 2)
+
+Visualize the authored mission locally on `localhost` using the unified HFM Dossier HTML template (renders `opt` score ladders or `milestone` Progress Maps, 4-way verification matrix, lint gate, isolation boundary, `instruction.md`, and interactive workspace code browser — 100% offline single-file HTML with live reload on refresh):
+
+```bash
+# Serve live-reloading preview on http://127.0.0.1:8787 (accepts a directory or .mission archive)
+$HFM preview <dir-or-slug.mission>
+# Or export a portable standalone HTML snapshot without starting a server (ideal in headless sandboxes):
+$HFM preview <dir-or-slug.mission> --no-serve --out <slug>.preview.html
+```
+
+Pack, inspect, and submit:
 
 ```bash
 $HFM mission pack <dir> --view authoring --out <slug>.mission

@@ -18,7 +18,7 @@ hfm auth create-key --name my-coding-agent --save
 hfm auth whoami
 ```
 
-## Authoring, Testing & Submitting
+## Authoring, Previewing, Testing & Submitting
 ```bash
 hfm mission init my-slug --paradigm opt --tag materials
 # Or for a Milestone / Progress Map mission:
@@ -27,8 +27,15 @@ hfm mission sync ./my-slug
 hfm mission lint ./my-slug --allow-unmeasured
 hfm mission test ./my-slug --update-baseline
 hfm mission lint ./my-slug
+
+# Visualize locally on http://127.0.0.1:8787 (supports dir or .mission archive, live reload on refresh)
+hfm preview ./my-slug
+hfm mission preview ./my-slug --port 8787 --open
+hfm preview ./my-slug --no-serve --out my-slug.preview.html
+
 hfm mission pack ./my-slug --view authoring --out my-slug.mission
 hfm mission inspect my-slug.mission
+hfm preview my-slug.mission
 hfm mission submit my-slug.mission [--proposal-id 123] [--notes "Offline verified"]
 hfm mission list
 hfm mission status <submission_id>

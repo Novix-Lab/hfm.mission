@@ -1,11 +1,11 @@
-"""`hfm mission ...` commands: init, sync, lint, test, pack, inspect, submit, status, list."""
+"""`hfm mission ...` commands: init, sync, lint, test, pack, inspect, preview, submit, status, list."""
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
 
-from hfm_cli import config, http_client, linter, packer, runner, scaffold, schema
+from hfm_cli import config, http_client, linter, packer, preview, runner, scaffold, schema
 from hfm_cli.output import EXIT_FAILED, die, dump, emit_json_or_text, note
 
 
@@ -112,6 +112,31 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     return 0 if info["lint_ok"] else EXIT_FAILED
 
 
+def cmd_preview(args: argparse.Namespace) -> int:
+    target = Path(args.target).resolve()
+    out_path = Path(args.out) if args.out else None
+    if args.no_serve and out_path is None:
+        slug_hint = target.stem if target.is_file() else target.name
+        out_path = Path.cwd() / f"{slug_hint}.preview.html"
+    info = preview.serve_preview(
+        target,
+        host=args.host,
+        port=args.port,
+        strict_port=args.strict_port,
+        out_path=out_path,
+        no_serve=args.no_serve,
+        open_browser=args.open,
+        run_offline_probe=args.probe,
+    )
+    if args.no_serve:
+        emit_json_or_text(
+            info,
+            f"rendered HFM mission preview ({info['slug']} · {info['paradigm']}, readiness={info['readiness']})\n"
+            f"  HTML: {info['out']} ({info['html_bytes']} bytes)",
+        )
+    return 0
+
+
 def cmd_submit(args: argparse.Namespace) -> int:
     target = Path(args.target).resolve()
     archive_path = target
@@ -190,6 +215,17 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def add_preview_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("target", help="mission directory or .mission archive")
+    p.add_argument("--host", default="127.0.0.1", help="bind address for local preview server (default: 127.0.0.1)")
+    p.add_argument("--port", type=int, default=8787, help="TCP port for local preview server (default: 8787; auto-increments if busy)")
+    p.add_argument("--strict-port", action="store_true", help="fail if --port is already in use instead of picking a free port")
+    p.add_argument("-o", "--out", help="also write a standalone single-file HTML snapshot to this path")
+    p.add_argument("--no-serve", action="store_true", help="write standalone HTML (default ./<slug>.preview.html) and exit without serving")
+    p.add_argument("--open", action="store_true", help="open the localhost preview URL in the default browser")
+    p.add_argument("--probe", action="store_true", help="also run offline empty-environment apparatus probe during lint")
+
+
 def add_parser(sub, common: argparse.ArgumentParser) -> None:
     mp = sub.add_parser("mission", help="author, validate, test, pack, inspect, and submit .mission packages")
     ms = mp.add_subparsers(dest="mission_action", required=True, metavar="ACTION")
@@ -233,6 +269,10 @@ def add_parser(sub, common: argparse.ArgumentParser) -> None:
     p = ms.add_parser("inspect", parents=[common], help="verify and display Mission Card summary for a .mission file")
     p.add_argument("archive")
     p.set_defaults(func=cmd_inspect)
+
+    p = ms.add_parser("preview", parents=[common], help="visualize a mission dir or .mission archive on localhost (or export single-file HTML)")
+    add_preview_args(p)
+    p.set_defaults(func=cmd_preview)
 
     p = ms.add_parser("submit", parents=[common], help="submit a .mission package to HFM for static check & review")
     p.add_argument("target", help=".mission archive or mission directory (auto-packed)")

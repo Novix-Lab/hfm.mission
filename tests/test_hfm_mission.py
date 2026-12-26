@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from hfm_cli import cli, config, linter, packer, runner, scaffold, schema  # noqa: E402
+from hfm_cli import cli, config, linter, packer, preview, runner, scaffold, schema  # noqa: E402
 
 
 class TestSchemaAndLint(unittest.TestCase):
@@ -322,6 +322,93 @@ class TestMockApiCli(unittest.TestCase):
             finally:
                 os.environ.clear()
                 os.environ.update(env_backup)
+
+
+class TestPreviewVisualizer(unittest.TestCase):
+    def test_preview_opt_directory_and_archive_and_xss_escape(self):
+        ex_dir = ROOT / "examples" / "clean-verify-sealed"
+        html_out, payload = preview.build_preview_html(ex_dir)
+        self.assertEqual(payload["mission"]["slug"], "clean-verify-regression-cpu")
+        self.assertEqual(payload["mission"]["paradigm"], "opt")
+        self.assertEqual(payload["source"]["kind"], "directory")
+        self.assertEqual(payload["readiness"]["status"], "ready")
+        self.assertTrue(payload["evidence"]["passed"])
+        self.assertIn("<!DOCTYPE html>", html_out)
+        self.assertIn("clean-verify-regression-cpu", html_out)
+        # Must stay 100% offline with zero external CDN dependencies
+        self.assertNotIn("fonts.googleapis.com", html_out)
+        self.assertNotIn("unpkg.com", html_out)
+        self.assertNotIn("jsdelivr.net", html_out)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            arc = Path(tmp) / "sealed-test.mission"
+            packer.pack_mission(ex_dir, out_path=arc, view="authoring")
+            arc_html, arc_payload = preview.build_preview_html(arc)
+            self.assertEqual(arc_payload["source"]["kind"], "archive")
+            self.assertEqual(arc_payload["source"]["view"], "authoring")
+            self.assertTrue(arc_payload["source"]["archive_sha256"])
+            self.assertIn("clean-verify-regression-cpu", arc_html)
+
+            # Verify CLI `hfm preview --no-serve --out` and `hfm mission preview --no-serve --out`
+            out1 = Path(tmp) / "top.html"
+            out2 = Path(tmp) / "sub.html"
+            self.assertEqual(cli.main(["--json", "preview", str(arc), "--no-serve", "--out", str(out1)]), 0)
+            self.assertEqual(cli.main(["--json", "mission", "preview", str(ex_dir), "--no-serve", "--out", str(out2)]), 0)
+            self.assertTrue(out1.is_file() and out1.stat().st_size > 10_000)
+            self.assertTrue(out2.is_file() and out2.stat().st_size > 10_000)
+
+            # Script-breakout XSS escaping check
+            d_xss = Path(tmp) / "xss-mission"
+            scaffold.init_mission("xss-mission", d_xss, paradigm="opt", tag="math")
+            (d_xss / "instruction.md").write_text("# Demo\n\n</script><img src=x onerror=alert(1)>\n", encoding="utf-8")
+            xss_html, _ = preview.build_preview_html(d_xss)
+            # Only the closing </script> of the template script blocks should appear — never unescaped inside JSON
+            start_idx = xss_html.index('<script id="hfm-mission-data"')
+            end_idx = xss_html.index("</script>", start_idx)
+            embedded_json = xss_html[start_idx:end_idx]
+            self.assertTrue("\\u003c/script" in embedded_json or "<\\/script" in embedded_json)
+            self.assertNotIn("</script><img", embedded_json)
+
+    def test_preview_milestone_and_localhost_server(self):
+        import urllib.error
+        import urllib.request
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d_ms = Path(tmp) / "demo-ms-viz"
+            scaffold.init_mission("demo-ms-viz", d_ms, paradigm="milestone", tag="math")
+            (d_ms / "milestone" / "seed" / "routes.jsonl").write_text(
+                '{"schema_version":"0.2","id":"r1","label":"Step","kind":"sufficient_reduction","target":"l1-root","polarity":"positive","premises":["l0-defs"],"bridge_state":"certified","discipline":"core"}\n',
+                encoding="utf-8",
+            )
+            (d_ms / "milestone" / "seed" / "references.jsonl").write_text(
+                '{"id":"ref1","authors":"A. Author","year":2025,"title":"Paper Title","venue":"J. Math"}\n',
+                encoding="utf-8",
+            )
+            srv, url = preview.make_preview_server(d_ms, host="127.0.0.1", port=0)
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            try:
+                with urllib.request.urlopen(url, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertIn("text/html", resp.headers.get("Content-Type", ""))
+                    body = resp.read().decode("utf-8")
+                    self.assertIn("demo-ms-viz", body)
+                with urllib.request.urlopen(url + "api/mission.json", timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    data = json.loads(resp.read().decode("utf-8"))
+                    self.assertTrue(data["live_reload"])
+                    self.assertTrue(data["progress_map"]["present"])
+                    self.assertEqual(data["progress_map"]["stats"]["total_nodes"], 2)
+                    self.assertEqual(data["progress_map"]["stats"]["total_routes"], 1)
+                    self.assertEqual(data["progress_map"]["stats"]["total_references"], 1)
+                with urllib.request.urlopen(url + "healthz", timeout=5) as resp:
+                    self.assertEqual(json.loads(resp.read().decode("utf-8")), {"ok": True})
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(url + "does-not-exist", timeout=5)
+                self.assertEqual(ctx.exception.code, 404)
+            finally:
+                srv.shutdown()
+                srv.server_close()
 
 
 if __name__ == "__main__":

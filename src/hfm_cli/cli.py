@@ -1,7 +1,8 @@
 """Unified `hfm` CLI entrypoint.
 
     hfm auth    set-key | login | keys | profiles | whoami   manage HFM API keys & named profiles
-    hfm mission init | sync | lint | test | pack | inspect | submit | status | list
+    hfm mission init | sync | lint | test | pack | inspect | preview | submit | status | list
+    hfm preview <dir-or-.mission>                   visualize a mission locally on localhost (HTML)
     hfm asset   push | list | delete                stage large datasets/models to HFM asset staging
     hfm live    list | overview | board | tasks | experiments | trees
     hfm watch   <task_id>                           follow a task to completion
@@ -222,6 +223,11 @@ def build_parser() -> argparse.ArgumentParser:
     q.set_defaults(func=cmd_auth)
 
     mission_cmd.add_parser(sub, common)
+
+    pp = sub.add_parser("preview", parents=[common], help="visualize a mission dir or .mission archive locally on localhost (HTML)")
+    mission_cmd.add_preview_args(pp)
+    pp.set_defaults(func=mission_cmd.cmd_preview)
+
     asset_cmd.add_parser(sub, common)
     live_cmd.add_parser(sub, common)
     debug_cmd.add_parser(sub, common)

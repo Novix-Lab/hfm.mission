@@ -32,6 +32,7 @@ A **`.mission`** archive packages a verifiable scientific, mathematical, or engi
 - **Deterministic & Harbor-compatible** — Reproducible gzipped tar (`mtime=0`, lexicographic order, `mission.manifest.json` first with SHA-256 digests) that runs directly with upstream `harbor run`.
 - **Offline 4-way Docker verification** — No-network, non-root checks validate apparatus faults (Dual-Exit Contract), empty/starter baseline, reference oracle improvement, and anti-cheat forged-reward resistance before submission.
 - **Two research paradigms** — Scalar metric optimization (`opt`, including noise-aware problems) and decomposed Progress Map verifiers (`milestone`, Schema v0.2) for open frontier problems.
+- **Unified local HTML visualizer (`hfm preview`)** — Instantly inspect any authored mission directory or `.mission` archive on `http://127.0.0.1:8787` (or export standalone offline HTML) with score ladders, interactive Progress Map swimlanes, 4-way verification gates, isolation boundaries, and a workspace code browser.
 - **Native Agent Skill & CLI** — Works out of the box with Claude Code, Codex, Cursor, Antigravity, and other coding agents via `npx skills`, or standalone via `uv` / `pip`.
 
 ---
@@ -74,7 +75,8 @@ hfm asset push ./data/dev --id dev-data --kind dataset --visibility public --mis
 # 4. Run offline no-network non-root Docker 4-way verification & measure baseline
 hfm mission test ./my-problem --update-baseline
 
-# 5. Lint strictly, pack deterministically, and inspect the Mission Card
+# 5. Visualize locally on localhost (HTML dossier), lint strictly, pack, and inspect
+hfm preview ./my-problem
 hfm mission lint ./my-problem
 hfm mission pack ./my-problem --view authoring --out my-problem.mission
 hfm mission inspect my-problem.mission
@@ -135,7 +137,8 @@ See [spec/mission-spec-v0.1.md](spec/mission-spec-v0.1.md) for the complete cont
 | Command | Description |
 | --- | --- |
 | `hfm auth` | `set-key`, `login`, `whoami`, `create-key`, `list-keys`, `revoke-key`, `profiles` |
-| `hfm mission` | `init`, `sync`, `lint`, `test`, `pack`, `inspect`, `submit`, `status`, `list` |
+| `hfm mission` | `init`, `sync`, `lint`, `test`, `pack`, `inspect`, `preview`, `submit`, `status`, `list` |
+| `hfm preview <target>` | Launch unified local HTML visualizer on `localhost` (or `--no-serve --out` standalone HTML) |
 | `hfm asset` | `push`, `list`, `delete` large content-addressed datasets and model weights |
 | `hfm live` | `list`, `overview`, `board`, `tasks`, `experiments`, `trees`, `milestone` |
 | `hfm watch <task_id>` | Stream live phase and status updates until task completion |
@@ -160,6 +163,7 @@ Run strict lint and offline Docker 4-way verification on either example:
 ```bash
 hfm mission lint examples/optimization-cpu
 hfm mission test examples/optimization-cpu
+hfm preview examples/clean-verify-sealed
 ```
 
 ---
