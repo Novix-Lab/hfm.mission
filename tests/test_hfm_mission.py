@@ -174,9 +174,12 @@ class TestSkillBundleAndExamples(unittest.TestCase):
         data = json.loads(proc2.stdout)
         self.assertEqual(data["format_version"], "0.1")
 
-        # Verify SKILL.md frontmatter
+        # Verify SKILL.md frontmatter for both skills
         skill_md = (ROOT / "skills" / "hfm-mission" / "SKILL.md").read_text(encoding="utf-8")
         self.assertTrue(skill_md.startswith("---\nname: hfm-mission\n"))
+        preview_skill_md = (ROOT / "skills" / "hfm-preview" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(preview_skill_md.startswith("---\nname: hfm-preview\n"))
+        self.assertIn("hfm preview", preview_skill_md)
 
     def test_examples_pass_strict_lint_and_docker(self):
         for ex in ("optimization-cpu", "clean-verify-sealed"):

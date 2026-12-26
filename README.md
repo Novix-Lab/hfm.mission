@@ -45,7 +45,9 @@ A **`.mission`** archive packages a verifiable scientific, mathematical, or engi
 npx skills add Novix-Lab/hfm.mission
 ```
 
-Installs [`skills/hfm-mission/`](skills/hfm-mission/) with a self-contained `hfm` CLI bundled inside the skill directory — ready to use with no extra setup.
+Installs two slash-command skills with a self-contained `hfm` CLI bundled inside — ready to use with no extra setup:
+- [`/hfm-mission`](skills/hfm-mission/SKILL.md) — end-to-end authoring, verification, packing, and submission
+- [`/hfm-preview`](skills/hfm-preview/SKILL.md) — one-shot local HTML visualizer on `localhost` (or standalone HTML export)
 
 ### Option 2: Standalone `hfm` CLI
 
@@ -175,7 +177,9 @@ hfm preview examples/clean-verify-sealed
 ├── assets/                # Brand mark & README banner SVGs
 ├── spec/                  # .mission v0.1 specification & JSON Schemas (mission, manifest, error codes)
 ├── src/hfm_cli/           # Unified `hfm` CLI (Python 3.11+)
-├── skills/hfm-mission/    # Installable Agent Skill (SKILL.md, references/, bundled CLI)
+├── skills/
+│   ├── hfm-mission/       # `/hfm-mission` Agent Skill (SKILL.md, references/, bundled CLI)
+│   └── hfm-preview/       # `/hfm-preview` Slash Command Skill (localhost HTML visualizer)
 ├── examples/              # Verified sample missions (opt + clean-sandbox)
 ├── scripts/               # Skill bundle sync & check tooling
 └── tests/                 # End-to-end unit, schema, packer, Docker, and mock-API tests

@@ -172,10 +172,10 @@ $HFM --json mission lint <dir>
 
 ### Step 5: Preview, Pack, Inspect & Submit (Turn 2)
 
-Visualize the authored mission locally on `localhost` using the unified HFM Dossier HTML template (renders `opt` score ladders or `milestone` Progress Maps, 4-way verification matrix, lint gate, isolation boundary, `instruction.md`, and interactive workspace code browser — 100% offline single-file HTML with live reload on refresh):
+Visualize the authored mission locally on `localhost` using the unified HFM Dossier HTML template — or invoke the dedicated **`/hfm-preview`** slash command (bundled alongside this skill) to launch it in the background automatically:
 
 ```bash
-# Serve live-reloading preview on http://127.0.0.1:8787 (accepts a directory or .mission archive)
+# Serve live-reloading preview on http://127.0.0.1:8787 (accepts a directory or .mission archive; run detached if inside an agent)
 $HFM preview <dir-or-slug.mission>
 # Or export a portable standalone HTML snapshot without starting a server (ideal in headless sandboxes):
 $HFM preview <dir-or-slug.mission> --no-serve --out <slug>.preview.html

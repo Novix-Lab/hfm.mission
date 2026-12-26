@@ -45,7 +45,9 @@
 npx skills add Novix-Lab/hfm.mission
 ```
 
-会安装 [`skills/hfm-mission/`](skills/hfm-mission/)，并内置可直接运行的自包含 `hfm` CLI，开箱即用无需额外配置。
+一次安装即可获得两个开箱即用的斜杠命令 Skill（内置自包含 `hfm` CLI，无需额外配置）：
+- [`/hfm-mission`](skills/hfm-mission/SKILL.md) — 完整选题、出题、离线验收、打包与提交工作流
+- [`/hfm-preview`](skills/hfm-preview/SKILL.md) — 一键在 `localhost` 可视化题目（或导出离线单文件 HTML）
 
 ### 方式二：独立安装 `hfm` CLI
 
@@ -175,7 +177,9 @@ hfm preview examples/clean-verify-sealed
 ├── assets/                # 官方品牌标志与 README Banner 矢量图
 ├── spec/                  # .mission v0.1 格式规范与 JSON Schema（题包、清单、错误码）
 ├── src/hfm_cli/           # 统一 `hfm` CLI（Python 3.11+）
-├── skills/hfm-mission/    # 可安装的 Agent Skill（SKILL.md、参考文档与内置 CLI）
+├── skills/
+│   ├── hfm-mission/       # `/hfm-mission` Agent Skill（SKILL.md、参考文档与内置 CLI）
+│   └── hfm-preview/       # `/hfm-preview` 斜杠命令 Skill（localhost 本地可视化）
 ├── examples/              # 通过离线验收的示例挑战包
 ├── scripts/               # Skill 内置脚本同步与一致性检查工具
 └── tests/                 # 端到端单测、Schema、打包、Docker 与 Mock API 测试
